@@ -1,4 +1,4 @@
-import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 const prayerTimes = [
   { key: 'Fajr', label: 'Subuh' },
@@ -94,6 +94,63 @@ function formatCountdown(seconds: number) {
   const minutes = Math.floor((seconds % 3600) / 60);
   const remainingSeconds = seconds % 60;
   return [hours, minutes, remainingSeconds].map((value) => String(value).padStart(2, '0')).join(':');
+}
+
+function RollingDigit({ digit }: { digit: string }) {
+  const value = Number(digit);
+  const previous = useRef(value);
+  const [position, setPosition] = useState(value + 10);
+  const [recentering, setRecentering] = useState(false);
+
+  useEffect(() => {
+    const difference = ((value - previous.current + 5) % 10 + 10) % 10 - 5;
+    if (difference) {
+      setPosition(window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? value + 10
+        : (current) => current + difference);
+    }
+    previous.current = value;
+  }, [value]);
+
+  useEffect(() => {
+    if (!recentering) return;
+    const frame = window.requestAnimationFrame(() => setRecentering(false));
+    return () => window.cancelAnimationFrame(frame);
+  }, [recentering]);
+
+  return (
+    <span className="rolling-digit" aria-hidden="true">
+      <span
+        className="rolling-digit-track"
+        onTransitionEnd={() => {
+          if (position < 10 || position >= 20) {
+            setPosition(position < 10 ? position + 10 : position - 10);
+            setRecentering(true);
+          }
+        }}
+        style={{
+          transform: `translateY(-${position}em)`,
+          transition: recentering ? 'none' : undefined,
+        }}
+      >
+        {Array.from({ length: 30 }, (_, index) => <span key={index}>{index % 10}</span>)}
+      </span>
+    </span>
+  );
+}
+
+function RollingCountdown({ seconds }: { seconds: number }) {
+  const formatted = formatCountdown(seconds);
+  return (
+    <span aria-live="off" className="rolling-countdown">
+      <span className="visually-hidden">{formatted}</span>
+      <span aria-hidden="true" className="rolling-countdown-digits">
+        {formatted.split('').map((character, index) => character === ':'
+          ? <span className="rolling-countdown-separator" key={`separator-${index}`}>:</span>
+          : <RollingDigit digit={character} key={`digit-${index}`} />)}
+      </span>
+    </span>
+  );
 }
 
 function formatToday(timezone?: string) {
@@ -257,7 +314,11 @@ export default function PrayerSchedule({ compact = false }: PrayerScheduleProps)
               <h3>{nextPrayer ? nextPrayer.label : 'Jadwal berikutnya'}</h3>
             </div>
             <div className="countdown">
-              <strong>{nextPrayer ? formatCountdown(nextPrayer.seconds) : '—:—:—'}</strong>
+              <strong>
+                {nextPrayer
+                  ? <RollingCountdown seconds={nextPrayer.seconds} />
+                  : '—:—:—'}
+              </strong>
               <span>{nextPrayer ? 'lagi' : 'Waktu berikutnya belum tersedia'}</span>
             </div>
           </div>

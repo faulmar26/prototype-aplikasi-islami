@@ -20,6 +20,8 @@ function AppLayout({ Component, pageProps }: Pick<AppProps, 'Component' | 'pageP
   const { user, logout, ready } = useAccount();
   const [logoutError, setLogoutError] = useState('');
   const mainRef = useRef<HTMLElement | null>(null);
+  const navigationRef = useRef<HTMLElement | null>(null);
+  const indicatorRef = useRef<HTMLSpanElement | null>(null);
 
   useEffect(() => {
     const main = mainRef.current;
@@ -62,6 +64,35 @@ function AppLayout({ Component, pageProps }: Pick<AppProps, 'Component' | 'pageP
       delete document.documentElement.dataset.scrollReveal;
     };
   }, [router.asPath]);
+
+  useEffect(() => {
+    const navigationElement = navigationRef.current;
+    const indicator = indicatorRef.current;
+    if (!navigationElement || !indicator) return;
+
+    const updateIndicator = () => {
+      const activeLink = navigationElement.querySelector<HTMLElement>('[aria-current="page"]');
+      if (!activeLink) {
+        indicator.style.opacity = '0';
+        return;
+      }
+      indicator.style.width = `${activeLink.offsetWidth}px`;
+      indicator.style.height = `${activeLink.offsetHeight}px`;
+      indicator.style.transform = `translate(${activeLink.offsetLeft}px, ${activeLink.offsetTop}px)`;
+      indicator.style.opacity = '1';
+      indicator.dataset.positioned = 'true';
+    };
+
+    updateIndicator();
+    const resizeObserver = new ResizeObserver(updateIndicator);
+    resizeObserver.observe(navigationElement);
+    window.addEventListener('resize', updateIndicator);
+    return () => {
+      resizeObserver.disconnect();
+      window.removeEventListener('resize', updateIndicator);
+    };
+  }, [router.pathname, user, ready]);
+
   const navigation = [
     { href: '/', label: 'Beranda' },
     { href: '/prayer', label: 'Jadwal salat' },
@@ -89,7 +120,8 @@ function AppLayout({ Component, pageProps }: Pick<AppProps, 'Component' | 'pageP
             <span className="brand-mark" aria-hidden="true">☾</span>
             <span>Arah<span className="brand-dot">.</span></span>
           </Link>
-          <nav aria-label="Navigasi utama" className="main-navigation">
+          <nav aria-label="Navigasi utama" className="main-navigation" ref={navigationRef}>
+            <span aria-hidden="true" className="nav-active-indicator" ref={indicatorRef} />
             {navigation.map((item) => {
               const active = router.pathname === item.href ||
                 (item.href === '/quran' && router.pathname.startsWith('/quran/')) ||

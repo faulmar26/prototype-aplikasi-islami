@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import DailyReminderShare from '../src/components/DailyReminderShare';
 import { FeatureIcon } from '../src/components/FeatureIcon';
 import PrayerSchedule from '../src/components/PrayerSchedule';
 import { useAccount } from '../src/lib/account';
@@ -193,7 +194,7 @@ export default function HomePage() {
 
       <section aria-busy={reminderIndex === null} className="verse-panel" data-scroll-reveal>
         <span className="verse-mark" aria-hidden="true">“</span>
-        <div>
+        <div className="verse-content">
           <p className="eyebrow">Pengingat hari ini</p>
           <p className="verse-text">
             {reminderIndex === null ? '\u00a0' : `“${dailyReminders[reminderIndex].text}”`}
@@ -201,6 +202,7 @@ export default function HomePage() {
           <p className="verse-reference">
             {reminderIndex === null ? '\u00a0' : dailyReminders[reminderIndex].reference}
           </p>
+          <DailyReminderShare reminder={reminderIndex === null ? null : dailyReminders[reminderIndex]} />
         </div>
       </section>
     </div>
