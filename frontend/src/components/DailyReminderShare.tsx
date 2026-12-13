@@ -115,19 +115,38 @@ export default function DailyReminderShare({ reminder }: { reminder: Reminder | 
   const [isOpen, setIsOpen] = useState(false);
   const [format, setFormat] = useState<ImageFormat>('story');
   const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [busyAction, setBusyAction] = useState<'share' | 'download' | null>(null);
   const [portalReady, setPortalReady] = useState(false);
+  const [imageFile, setImageFile] = useState<File | null>(null);
 
   useEffect(() => setPortalReady(true), []);
 
   useEffect(() => {
     if (!isOpen || !reminder || !canvasRef.current) return;
+    let cancelled = false;
+    setImageFile(null);
+    setError('');
     try {
-      renderReminder(canvasRef.current, reminder, format);
-      setError('');
+      const canvas = canvasRef.current;
+      renderReminder(canvas, reminder, format);
+      canvas.toBlob((blob) => {
+        if (cancelled) return;
+        if (!blob) {
+          setError('Gambar tidak berhasil dibuat. Coba lagi.');
+          return;
+        }
+        try {
+          setImageFile(new File([blob], `arah-pengingat-${format}.png`, { type: 'image/png' }));
+        } catch (fileError) {
+          setError(fileError instanceof Error ? fileError.message : 'File gambar tidak dapat disiapkan.');
+        }
+      }, 'image/png');
     } catch (renderError) {
       setError(renderError instanceof Error ? renderError.message : 'Gambar tidak dapat dibuat.');
     }
+    return () => {
+      cancelled = true;
+    };
   }, [format, isOpen, reminder]);
 
   useEffect(() => {
@@ -139,47 +158,57 @@ export default function DailyReminderShare({ reminder }: { reminder: Reminder | 
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen]);
 
-  async function getImageFile() {
-    const canvas = canvasRef.current;
-    if (!canvas) throw new Error('Pratinjau gambar belum siap.');
-    const blob = await new Promise<Blob>((resolve, reject) => {
-      canvas.toBlob((result) => {
-        if (result) resolve(result);
-        else reject(new Error('Gambar tidak berhasil dibuat. Coba lagi.'));
-      }, 'image/png');
-    });
-    const name = `arah-pengingat-${format}.png`;
-    return new File([blob], name, { type: 'image/png' });
+  function downloadImage() {
+    setBusyAction('download');
+    setError('');
+    try {
+      if (!imageFile) throw new Error('Gambar masih disiapkan. Coba lagi sebentar.');
+      const url = URL.createObjectURL(imageFile);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = imageFile.name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (downloadError) {
+      setError(downloadError instanceof Error ? downloadError.message : 'Gambar tidak dapat diunduh.');
+    } finally {
+      setBusyAction(null);
+    }
   }
 
   async function shareImage() {
-    setBusy(true);
+    setBusyAction('share');
     setError('');
     try {
-      const file = await getImageFile();
-      if (navigator.share && navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: 'Pengingat hari ini' });
-      } else {
-        const url = URL.createObjectURL(file);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = file.name;
-        link.click();
-        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      if (!navigator.share) {
+        throw new Error('Browser ini tidak mendukung fitur berbagi. Unduh PNG untuk membagikannya secara manual.');
       }
+      if (!imageFile) throw new Error('Gambar masih disiapkan. Coba lagi sebentar.');
+      if (!navigator.canShare?.({ files: [imageFile] })) {
+        throw new Error('Browser ini tidak mendukung berbagi file. Unduh PNG untuk membagikannya secara manual.');
+      }
+      await navigator.share({ files: [imageFile], title: 'Pengingat hari ini' });
     } catch (shareError) {
       if (shareError instanceof DOMException && shareError.name === 'AbortError') return;
       setError(shareError instanceof Error ? shareError.message : 'Gambar tidak dapat dibagikan.');
     } finally {
-      setBusy(false);
+      setBusyAction(null);
     }
+  }
+
+  function openShareDialog() {
+    setImageFile(null);
+    setError('');
+    setIsOpen(true);
   }
 
   if (!reminder) return null;
 
   return (
     <>
-      <button className="secondary-button reminder-share-trigger" onClick={() => setIsOpen(true)} type="button">
+      <button className="secondary-button reminder-share-trigger" onClick={openShareDialog} type="button">
         <span aria-hidden="true">↗</span> Bagikan pengingat
       </button>
       {isOpen && portalReady && createPortal(
@@ -200,7 +229,10 @@ export default function DailyReminderShare({ reminder }: { reminder: Reminder | 
                   aria-pressed={format === item.key}
                   className={`reminder-format-button${format === item.key ? ' reminder-format-active' : ''}`}
                   key={item.key}
-                  onClick={() => setFormat(item.key)}
+                  onClick={() => {
+                    setImageFile(null);
+                    setFormat(item.key);
+                  }}
                   type="button"
                 >
                   {item.label}
@@ -213,8 +245,11 @@ export default function DailyReminderShare({ reminder }: { reminder: Reminder | 
             {error && <p className="error-message" role="alert">{error}</p>}
             <div className="reminder-share-actions">
               <button className="secondary-button" onClick={() => setIsOpen(false)} type="button">Tutup</button>
-              <button className="primary-button" disabled={busy || Boolean(error)} onClick={shareImage} type="button">
-                {busy ? 'Menyiapkan gambar…' : 'Bagikan / unduh PNG'}
+              <button className="secondary-button" disabled={busyAction !== null || !imageFile} onClick={downloadImage} type="button">
+                {busyAction === 'download' ? 'Mengunduh…' : imageFile ? 'Unduh PNG' : 'Menyiapkan gambar…'}
+              </button>
+              <button className="primary-button" disabled={busyAction !== null || !imageFile} onClick={shareImage} type="button">
+                {busyAction === 'share' ? 'Menyiapkan…' : 'Bagikan'}
               </button>
             </div>
           </section>

@@ -111,15 +111,6 @@
   box-shadow: 0 8px 26px rgba(14, 33, 23, 0.23);
 }
 
-.reminder-preview-story canvas {
-  max-height: calc(48vh - 24px);
-}
-
-.reminder-preview-square canvas,
-.reminder-preview-landscape canvas {
-  width: min(100%, 450px);
-}
-
 .reminder-share-actions {
   display: flex;
   justify-content: flex-end;
@@ -2081,7 +2072,7 @@ a {
   padding-inline: 0.06em;
 }
 
-.countdown span {
+.countdown > span {
   color: #d6e1d7;
   font-size: 11px;
 }
