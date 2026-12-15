@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { FeatureIcon } from '../src/components/FeatureIcon';
-import { fetchSurahList, getIndonesianSurahTranslation, Surah } from '../src/lib/quranApi';
+import { fetchSurahList, Surah } from '../src/lib/quranApi';
 
 function normalizeSearch(value: string) {
   return value
@@ -46,8 +46,8 @@ export default function QuranPage() {
       [
         surah.number.toString(),
         surah.name,
-        surah.englishName,
-        getIndonesianSurahTranslation(surah.number),
+        surah.nameLatin,
+        surah.meaning,
       ].some((value) => {
         const normalizedValue = normalizeSearch(value);
         return (
@@ -110,8 +110,8 @@ export default function QuranPage() {
               <Link className="surah-catalog-card" data-scroll-reveal href={`/quran/${surah.number}`} key={surah.number}>
                 <span className="surah-catalog-number">{surah.number}</span>
                 <span className="surah-catalog-copy">
-                  <strong>{surah.englishName}</strong>
-                  <span>{getIndonesianSurahTranslation(surah.number)} · {surah.numberOfAyahs} ayat</span>
+                  <strong>{surah.nameLatin}</strong>
+                  <span>{surah.meaning} · {surah.numberOfAyahs} ayat</span>
                 </span>
                 <span className="surah-catalog-arabic" dir="rtl" lang="ar">{surah.name}</span>
               </Link>

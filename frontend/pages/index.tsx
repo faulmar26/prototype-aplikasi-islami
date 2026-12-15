@@ -31,15 +31,15 @@ const shortcuts = [
 
 const dailyReminders = [
   {
-    text: 'Ingatlah, hanya dengan mengingat Allah hati menjadi tenteram.',
+    text: 'Ingatlah, bahwa hanya dengan mengingat Allah hati akan selalu tenteram.',
     reference: 'QS. Ar-Ra’d: 28',
   },
   {
-    text: 'Sesungguhnya bersama kesulitan ada kemudahan.',
-    reference: 'QS. Ash-Sharh: 6',
+    text: 'Sesungguhnya beserta kesulitan ada kemudahan.',
+    reference: 'QS. Al-Insyirah: 6',
   },
   {
-    text: 'Allah tidak membebani seseorang melainkan sesuai dengan kesanggupannya.',
+    text: 'Allah tidak membebani seseorang, kecuali menurut kesanggupannya.',
     reference: 'QS. Al-Baqarah: 286',
   },
   {
@@ -47,8 +47,72 @@ const dailyReminders = [
     reference: 'QS. At-Talaq: 2',
   },
   {
-    text: 'Sungguh, Allah beserta orang-orang yang sabar.',
+    text: 'Wahai orang-orang yang beriman, mohonlah pertolongan (kepada Allah) dengan sabar dan salat. Sesungguhnya Allah beserta orang-orang yang sabar.',
     reference: 'QS. Al-Baqarah: 153',
+  },
+  {
+    text: 'Maka, ingatlah kepada-Ku, Aku pun akan ingat kepadamu. Bersyukurlah kepada-Ku dan janganlah kamu ingkar kepada-Ku.',
+    reference: 'QS. Al-Baqarah: 152',
+  },
+  {
+    text: 'Apabila hamba-hamba-Ku bertanya kepadamu (Nabi Muhammad) tentang Aku, sesungguhnya Aku dekat. Aku mengabulkan permohonan orang yang berdoa apabila dia berdoa kepada-Ku.',
+    reference: 'QS. Al-Baqarah: 186',
+  },
+  {
+    text: 'Boleh jadi kamu membenci sesuatu, padahal itu baik bagimu dan boleh jadi kamu menyukai sesuatu, padahal itu buruk bagimu.',
+    reference: 'QS. Al-Baqarah: 216',
+  },
+  {
+    text: 'Janganlah kamu (merasa) lemah dan jangan (pula) bersedih hati, padahal kamu paling tinggi (derajatnya) jika kamu orang-orang mukmin.',
+    reference: 'QS. Ali ’Imran: 139',
+  },
+  {
+    text: 'Cukuplah Allah (menjadi penolong) bagi kami dan Dia sebaik-baik pelindung.',
+    reference: 'QS. Ali ’Imran: 173',
+  },
+  {
+    text: 'Tidak akan menimpa kami melainkan apa yang telah ditetapkan Allah bagi kami.',
+    reference: 'QS. At-Taubah: 51',
+  },
+  {
+    text: 'Sesungguhnya jika kamu bersyukur, niscaya Aku akan menambah (nikmat) kepadamu.',
+    reference: 'QS. Ibrahim: 7',
+  },
+  {
+    text: 'Siapa yang mengerjakan kebajikan, baik laki-laki maupun perempuan, sedangkan dia seorang mukmin, sungguh, Kami pasti akan berikan kepadanya kehidupan yang baik dan akan Kami beri balasan dengan pahala yang lebih baik daripada apa yang selalu mereka kerjakan.',
+    reference: 'QS. An-Nahl: 97',
+  },
+  {
+    text: 'Ya Tuhanku, tambahkanlah ilmu kepadaku.',
+    reference: 'QS. Taha: 114',
+  },
+  {
+    text: 'Orang-orang yang berusaha dengan sungguh-sungguh untuk (mencari keridaan) Kami benar-benar akan Kami tunjukkan kepada mereka jalan-jalan Kami.',
+    reference: "QS. Al-'Ankabut: 69",
+  },
+  {
+    text: 'Bertawakallah kepada Allah. Cukuplah Allah sebagai pemelihara.',
+    reference: 'QS. Al-Ahzab: 3',
+  },
+  {
+    text: 'Janganlah berputus asa dari rahmat Allah. Sesungguhnya Allah mengampuni dosa semuanya.',
+    reference: 'QS. Az-Zumar: 53',
+  },
+  {
+    text: 'Sesungguhnya yang paling mulia di antara kamu di sisi Allah adalah orang yang paling bertakwa.',
+    reference: 'QS. Al-Hujurat: 13',
+  },
+  {
+    text: 'Siapa yang bertawakal kepada Allah, niscaya Allah akan mencukupkan (keperluan)-nya.',
+    reference: 'QS. At-Talaq: 3',
+  },
+  {
+    text: 'Tuhanmu (Nabi Muhammad) tidak meninggalkan dan tidak (pula) membencimu.',
+    reference: 'QS. Ad-Duha: 3',
+  },
+  {
+    text: 'Sungguh, kelak (di akhirat nanti) Tuhanmu pasti memberikan karunia-Nya kepadamu sehingga engkau rida.',
+    reference: 'QS. Ad-Duha: 5',
   },
 ];
 
@@ -94,7 +158,11 @@ export default function HomePage() {
             Semoga hari ini dipenuhi ketenangan dan keberkahan.
           </p>
         </div>
-        <span className="welcome-ornament" aria-hidden="true">☾</span>
+        <span className="welcome-ornament" aria-hidden="true">
+          <svg focusable="false" viewBox="0 0 24 24">
+            <path d="M19.2 15.7A8.4 8.4 0 0 1 8.3 4.8 8.5 8.5 0 1 0 19.2 15.7Z" fill="currentColor" />
+          </svg>
+        </span>
       </section>
 
       <PrayerSchedule compact />

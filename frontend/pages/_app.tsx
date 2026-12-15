@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useEffect, useRef, useState } from 'react';
 import { CursorGlow } from '../src/components/CursorGlow';
+import PrivacyDialog from '../src/components/PrivacyDialog';
 import { ThemeControl } from '../src/components/ThemeControl';
 import { AccountProvider, useAccount } from '../src/lib/account';
 import '../src/styles/global.css';
@@ -117,7 +118,11 @@ function AppLayout({ Component, pageProps }: Pick<AppProps, 'Component' | 'pageP
       <header className="site-header">
         <div className="header-inner">
           <Link aria-label="Beranda Arah, ke halaman beranda" className="brand" href="/">
-            <span className="brand-mark" aria-hidden="true">☾</span>
+            <span className="brand-mark" aria-hidden="true">
+              <svg focusable="false" viewBox="0 0 24 24">
+                <path d="M19.2 15.7A8.4 8.4 0 0 1 8.3 4.8 8.5 8.5 0 1 0 19.2 15.7Z" fill="currentColor" />
+              </svg>
+            </span>
             <span>Arah<span className="brand-dot">.</span></span>
           </Link>
           <nav aria-label="Navigasi utama" className="main-navigation" ref={navigationRef}>
@@ -161,7 +166,19 @@ function AppLayout({ Component, pageProps }: Pick<AppProps, 'Component' | 'pageP
           <Component {...pageProps} />
         </div>
       </main>
-      <footer className="site-footer">Semoga setiap langkah membawa kebaikan.</footer>
+      <footer className="site-footer">
+        <Link className="footer-link" href="/">Beranda</Link>
+        <span className="footer-copyright">© 2026 Arah</span>
+        <a
+          className="footer-link"
+          href="https://github.com/faulmar26/prototype-aplikasi-islami"
+          rel="noreferrer"
+          target="_blank"
+        >
+          GitHub
+        </a>
+        <PrivacyDialog />
+      </footer>
     </div>
   );
 }

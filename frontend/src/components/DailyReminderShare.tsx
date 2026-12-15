@@ -209,7 +209,13 @@ export default function DailyReminderShare({ reminder }: { reminder: Reminder | 
   return (
     <>
       <button className="secondary-button reminder-share-trigger" onClick={openShareDialog} type="button">
-        <span aria-hidden="true">↗</span> Bagikan pengingat
+        <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+          <path d="m8.6 12 6.8-3.8m-6.8 7.6 6.8 3.8" />
+          <circle cx="6.5" cy="12" r="2.5" />
+          <circle cx="17.5" cy="6" r="2.5" />
+          <circle cx="17.5" cy="18" r="2.5" />
+        </svg>
+        Bagikan pengingat
       </button>
       {isOpen && portalReady && createPortal(
         <div className="reminder-share-backdrop" onMouseDown={(event) => {
@@ -218,7 +224,6 @@ export default function DailyReminderShare({ reminder }: { reminder: Reminder | 
           <section aria-labelledby="reminder-share-title" aria-modal="true" className="reminder-share-dialog" role="dialog">
             <div className="reminder-share-heading">
               <div>
-                <p className="eyebrow">Simpan sebagai gambar</p>
                 <h2 id="reminder-share-title">Bagikan pengingat hari ini</h2>
               </div>
               <button aria-label="Tutup" autoFocus className="icon-button" onClick={() => setIsOpen(false)} type="button">×</button>

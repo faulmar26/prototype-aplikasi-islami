@@ -1,8 +1,8 @@
 export interface Surah {
   number: number;
   name: string;
-  englishName: string;
-  englishNameTranslation: string;
+  nameLatin: string;
+  meaning: string;
   numberOfAyahs: number;
   revelationType: string;
 }
@@ -22,7 +22,14 @@ export interface ReadingSurah {
 
 interface SurahResponse {
   code: number;
-  data: Surah[];
+  data: {
+    nomor: number;
+    nama: string;
+    namaLatin: string;
+    jumlahAyat: number;
+    tempatTurun: string;
+    arti: string;
+  }[];
 }
 
 interface EditionSurah {
@@ -36,127 +43,6 @@ interface EditionResponse {
 }
 
 export const BASMALA_ARABIC = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
-
-const surahTranslationsInIndonesian = [
-  'Pembukaan',
-  'Sapi Betina',
-  'Keluarga Imran',
-  'Wanita',
-  'Hidangan',
-  'Hewan Ternak',
-  'Tempat-Tempat Tinggi',
-  'Rampasan Perang',
-  'Pengampunan',
-  'Yunus',
-  'Hud',
-  'Yusuf',
-  'Guruh',
-  'Ibrahim',
-  'Al-Hijr',
-  'Lebah',
-  'Perjalanan Malam',
-  'Gua',
-  'Maryam',
-  'Taha',
-  'Para Nabi',
-  'Haji',
-  'Orang-Orang Mukmin',
-  'Cahaya',
-  'Pembeda',
-  'Para Penyair',
-  'Semut',
-  'Kisah-Kisah',
-  'Laba-Laba',
-  'Bangsa Romawi',
-  'Luqman',
-  'Sujud',
-  'Golongan yang Bersekutu',
-  'Saba',
-  'Pencipta',
-  'Yasin',
-  'Barisan-Barisan',
-  'Sad',
-  'Rombongan',
-  'Yang Maha Pengampun',
-  'Yang Dijelaskan',
-  'Musyawarah',
-  'Perhiasan',
-  'Kabut',
-  'Berlutut',
-  'Bukit Pasir',
-  'Muhammad',
-  'Kemenangan',
-  'Kamar-Kamar',
-  'Qaf',
-  'Angin yang Menerbangkan',
-  'Bukit',
-  'Bintang',
-  'Bulan',
-  'Yang Maha Pengasih',
-  'Hari Kiamat',
-  'Besi',
-  'Gugatan',
-  'Pengusiran',
-  'Wanita yang Diuji',
-  'Barisan',
-  'Jumat',
-  'Orang-Orang Munafik',
-  'Hari Dinampakkan Kesalahan',
-  'Talak',
-  'Pengharaman',
-  'Kerajaan',
-  'Pena',
-  'Hari Kiamat',
-  'Tempat-Tempat Naik',
-  'Nuh',
-  'Jin',
-  'Orang yang Berselimut',
-  'Orang yang Berkemul',
-  'Kiamat',
-  'Manusia',
-  'Malaikat yang Diutus',
-  'Berita Besar',
-  'Malaikat yang Mencabut',
-  'Ia Bermuka Masam',
-  'Penggulungan',
-  'Terbelah',
-  'Orang-Orang yang Curang',
-  'Terbelah',
-  'Gugusan Bintang',
-  'Yang Datang pada Malam Hari',
-  'Yang Paling Tinggi',
-  'Hari Pembalasan',
-  'Fajar',
-  'Negeri',
-  'Matahari',
-  'Malam',
-  'Waktu Duha',
-  'Kelapangan',
-  'Buah Tin',
-  'Segumpal Darah',
-  'Kemuliaan',
-  'Bukti Nyata',
-  'Keguncangan',
-  'Kuda Perang yang Berlari Kencang',
-  'Hari Kiamat',
-  'Bermegah-Megahan',
-  'Masa',
-  'Pengumpat',
-  'Gajah',
-  'Suku Quraisy',
-  'Barang-Barang yang Berguna',
-  'Nikmat yang Berlimpah',
-  'Orang-Orang Kafir',
-  'Pertolongan',
-  'Api yang Bergejolak',
-  'Ikhlas',
-  'Waktu Subuh',
-  'Manusia',
-];
-
-export function getIndonesianSurahTranslation(surahNumber: number) {
-  return surahTranslationsInIndonesian[surahNumber - 1] ?? '';
-}
 
 const ARABIC_MARKS = /[\u064b-\u065f\u0670\u06d6-\u06ed\u08d3-\u08ff]/gu;
 const BASMALA_NORMALIZED = 'بسم الله الرحمن الرحيم';
@@ -213,13 +99,32 @@ function validateAyahSequence(ayahs: Ayah[], expectedCount: number, edition: str
 }
 
 export async function fetchSurahList(signal?: AbortSignal): Promise<Surah[]> {
-  const response = await fetch('https://api.alquran.cloud/v1/surah', { signal });
+  const response = await fetch('https://equran.id/api/v2/surat', { signal });
   if (!response.ok) throw new Error('Layanan daftar surah tidak dapat dijangkau.');
   const result = (await response.json()) as SurahResponse;
-  if (result.code !== 200 || !Array.isArray(result.data) || result.data.length !== 114) {
+  if (
+    result.code !== 200 ||
+    !Array.isArray(result.data) ||
+    result.data.length !== 114 ||
+    result.data.some((surah, index) =>
+      surah.nomor !== index + 1 ||
+      !surah.nama ||
+      !surah.namaLatin ||
+      !surah.arti ||
+      !Number.isInteger(surah.jumlahAyat) ||
+      !surah.tempatTurun,
+    )
+  ) {
     throw new Error('Daftar 114 surah tidak tersedia saat ini.');
   }
-  return result.data;
+  return result.data.map((surah) => ({
+    number: surah.nomor,
+    name: surah.nama,
+    nameLatin: surah.namaLatin,
+    meaning: surah.arti,
+    numberOfAyahs: surah.jumlahAyat,
+    revelationType: surah.tempatTurun,
+  }));
 }
 
 export async function fetchSurahReading(

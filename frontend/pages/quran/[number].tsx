@@ -7,7 +7,6 @@ import {
   BASMALA_ARABIC,
   fetchSurahList,
   fetchSurahReading,
-  getIndonesianSurahTranslation,
   ReadingSurah,
   Surah,
 } from '../../src/lib/quranApi';
@@ -108,7 +107,7 @@ export default function SurahReadingPage() {
     try {
       await saveQuranReading({
         surahNumber: surah.number,
-        surahName: surah.englishName,
+        surahName: surah.nameLatin,
         ayahNumber,
       });
       setSavedPosition({ surahNumber: surah.number, ayahNumber });
@@ -135,7 +134,7 @@ export default function SurahReadingPage() {
     try {
       await saveQuranReading({
         surahNumber: surah.number,
-        surahName: surah.englishName,
+        surahName: surah.nameLatin,
         ayahNumber: surah.numberOfAyahs,
         completed: true,
       });
@@ -186,7 +185,7 @@ export default function SurahReadingPage() {
           categoryId: bookmarkCategoryId,
           contentType: 'quran',
           surahNumber: surah.number,
-          surahName: surah.englishName,
+          surahName: surah.nameLatin,
           ayahNumber,
         });
         setBookmarkMessage(`Ayat ${ayahNumber} ditambahkan ke bookmark.`);
@@ -212,7 +211,7 @@ export default function SurahReadingPage() {
             >
               {!surah && <option value="">Pilih surah</option>}
               {surahs.map((item) => (
-                <option key={item.number} value={item.number}>{item.englishName}</option>
+                <option key={item.number} value={item.number}>{item.nameLatin}</option>
               ))}
             </select>
           </label>
@@ -235,7 +234,7 @@ export default function SurahReadingPage() {
         </div>
         {nextSurah ? (
           <Link className="reader-next-link" href={`/quran/${nextSurah.number}`}>
-            {nextSurah.englishName} <span aria-hidden="true">›</span>
+            {nextSurah.nameLatin} <span aria-hidden="true">›</span>
           </Link>
         ) : <span className="reader-next-link reader-end-label">Akhir Al-Qur’an</span>}
       </nav>
@@ -252,11 +251,11 @@ export default function SurahReadingPage() {
         <main className="surah-reader" ref={readerRef}>
           <header className="surah-reader-heading" data-scroll-reveal>
             <p className="eyebrow">
-              Surah {surah.revelationType === 'Meccan' ? 'Makkiyah' : 'Madaniyah'} · {reading.arabicAyahs.length} ayat
+              Surah {surah.revelationType === 'Mekah' ? 'Makkiyah' : 'Madaniyah'} · {reading.arabicAyahs.length} ayat
             </p>
             <p className="surah-reader-arabic-name" dir="rtl" lang="ar">{surah.name}</p>
-            <h1>{surah.englishName}</h1>
-            <p className="surah-reader-translation">{getIndonesianSurahTranslation(surah.number)}</p>
+            <h1>{surah.nameLatin}</h1>
+            <p className="surah-reader-translation">{surah.meaning}</p>
           </header>
 
           {user ? (
@@ -360,10 +359,10 @@ export default function SurahReadingPage() {
 
           <nav className="reader-bottom-nav" aria-label="Surah sebelum dan sesudah">
             {previousSurah
-              ? <Link href={`/quran/${previousSurah.number}`}>‹ {previousSurah.englishName}</Link>
+              ? <Link href={`/quran/${previousSurah.number}`}>‹ {previousSurah.nameLatin}</Link>
               : <span />}
             {nextSurah
-              ? <Link href={`/quran/${nextSurah.number}`}>{nextSurah.englishName} ›</Link>
+              ? <Link href={`/quran/${nextSurah.number}`}>{nextSurah.nameLatin} ›</Link>
               : <Link href="/quran">Kembali ke daftar surah</Link>}
           </nav>
         </main>

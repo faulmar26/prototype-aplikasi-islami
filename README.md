@@ -10,7 +10,7 @@ Arah adalah prototipe aplikasi web Islami untuk membantu pengguna melihat jadwal
 
 - **Beranda dashboard** dengan sapaan akun, jadwal salat ringkas, hitung mundur waktu salat berikutnya, pengingat harian, dan ringkasan progres.
 - **Jadwal salat** berdasarkan lokasi perangkat atau kota, beserta pilihan waktu salat berikutnya.
-- **Al-Qur’an** dengan katalog 114 surah, pencarian, halaman baca per surah, ayat Arab, transliterasi, terjemahan, dan navigasi ayat.
+- **Al-Qur’an** dengan katalog 114 surah, nama Latin dan arti berbahasa Indonesia dari data Kementerian Agama RI, pencarian, halaman baca per surah, ayat Arab, transliterasi, terjemahan, dan navigasi ayat.
 - **Doa harian** dengan 24 doa, pencarian, kategori, serta halaman detail berisi teks Arab, transliterasi, terjemahan, dan keterangan sumber.
 - **Akun pengguna** dengan registrasi dan login memakai nama pengguna serta kata sandi. Kata sandi disimpan sebagai hash; sesi menggunakan cookie HTTP-only.
 - **Progres ibadah per akun:** streak login, misi harian, poin, dan bacaan terakhir Al-Qur’an/doa.
@@ -20,27 +20,39 @@ Arah adalah prototipe aplikasi web Islami untuk membantu pengguna melihat jadwal
 
 ## Tampilan
 
-Screenshot berikut memperlihatkan contoh halaman pada tema terang dan gelap. Nilai akun pada screenshot login telah disamarkan.
-
-### Tema terang
-
-| Jadwal salat | Katalog Al-Qur’an |
-|---|---|
-| ![Jadwal salat — tema terang](docs/screenshots/jadwal-salat-terang.png) | ![Katalog surah — tema terang](docs/screenshots/katalog-quran-terang.png) |
-
-| Doa harian | Halaman masuk |
-|---|---|
-| ![Katalog doa — tema terang](docs/screenshots/katalog-doa-terang.png) | ![Halaman masuk — tema terang, nilai akun disamarkan](docs/screenshots/masuk-terang.png) |
+Screenshot berikut menampilkan beranda, jadwal salat, katalog Al-Qur’an dan doa, halaman masuk, serta fitur berbagi pengingat dalam tema gelap dan terang.
 
 ### Tema gelap
 
-| Beranda | Pembaca Al-Qur’an |
+| Beranda — pengingat dan footer | Beranda — sapaan dan jadwal |
 |---|---|
-| ![Dashboard — tema gelap](docs/screenshots/beranda-gelap.png) | ![Pembaca Al-Qur’an — tema gelap](docs/screenshots/pembaca-quran-gelap.png) |
+| ![Beranda gelap dengan pengingat dan footer](docs/screenshots/beranda-pengingat-gelap.png) | ![Beranda gelap dengan sapaan dan jadwal salat](docs/screenshots/beranda-gelap.png) |
 
-| Detail doa | Halaman masuk |
+| Bagikan pengingat — pratinjau persegi | Jadwal salat |
 |---|---|
-| ![Detail doa — tema gelap](docs/screenshots/detail-doa-gelap.png) | ![Halaman masuk — tema gelap, nilai akun disamarkan](docs/screenshots/masuk-gelap.png) |
+| ![Dialog berbagi pengingat dengan pratinjau persegi pada tema gelap](docs/screenshots/bagikan-pengingat-persegi-gelap.png) | ![Halaman jadwal salat pada tema gelap](docs/screenshots/jadwal-salat-gelap.png) |
+
+| Katalog Al-Qur’an | Doa harian |
+|---|---|
+| ![Katalog Al-Qur’an pada tema gelap](docs/screenshots/katalog-quran-gelap.png) | ![Katalog doa harian pada tema gelap](docs/screenshots/katalog-doa-gelap.png) |
+
+| Halaman masuk |
+|---|
+| ![Halaman masuk pada tema gelap](docs/screenshots/masuk-gelap.png) |
+
+### Tema terang
+
+| Beranda | Jadwal salat |
+|---|---|
+| ![Beranda pada tema terang](docs/screenshots/beranda-terang.png) | ![Halaman jadwal salat pada tema terang](docs/screenshots/jadwal-salat-terang.png) |
+
+| Katalog Al-Qur’an | Doa harian |
+|---|---|
+| ![Katalog Al-Qur’an pada tema terang](docs/screenshots/katalog-quran-terang.png) | ![Katalog doa harian pada tema terang](docs/screenshots/katalog-doa-terang.png) |
+
+| Halaman masuk |
+|---|
+| ![Halaman masuk pada tema terang](docs/screenshots/masuk-terang.png) |
 
 Gunakan tombol tema di header untuk berpindah antara **Terang** dan **Gelap**. Pilihan disimpan pada browser yang digunakan. Tema gelap menyesuaikan latar, kartu, navigasi, dan teks agar nyaman dibaca; efek glow kursor hanya aktif pada perangkat dengan pointer yang sesuai dan tidak aktif jika reduced motion dipilih.
 
@@ -49,7 +61,7 @@ Gunakan tombol tema di header untuk berpindah antara **Terang** dan **Gelap**. P
 - **Frontend:** Next.js (Pages Router), React, TypeScript, CSS.
 - **Backend:** NestJS, TypeScript, JWT, `class-validator`, `mysql2`.
 - **Database:** MySQL-compatible, termasuk Aiven MySQL.
-- **Data eksternal:** AlQuran Cloud API untuk katalog dan bacaan Al-Qur’an; Aladhan API untuk jadwal salat.
+- **Data eksternal:** [eQuran API v2](https://equran.id/apidev/v2) (sumber Al-Qur’an Kementerian Agama RI) untuk metadata nama Latin dan arti surah; AlQuran Cloud API untuk bacaan, transliterasi, dan terjemahan ayat; Aladhan API untuk jadwal salat.
 - **Hosting:** frontend dan backend di Vercel, database MySQL di Aiven.
 
 ## Struktur repository
